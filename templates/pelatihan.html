@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% set active = 'pelatihan' %}
+{% block title %}Pelatihan Model{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div class="topbar-title">
+    <h1>Evaluasi Model Analisis Sentimen</h1>
+    <p>Latih dan evaluasi performa model klasifikasi teks</p>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="search-box">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input placeholder="Cari evaluasi...">
+  </div>
+  <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+  <button class="icon-btn"><i class="fa-regular fa-user"></i></button>
+</div>
+
+<div class="page">
+
+  <!-- MODEL CONFIG -->
+  <div class="card" style="margin-bottom:24px">
+    <div class="section-header" style="margin-bottom:20px">
+      <span class="section-title">Konfigurasi Model</span>
+    </div>
+    <div class="grid-4" style="gap:16px;margin-bottom:20px">
+      <div>
+        <label style="font-size:.8rem;font-weight:600;color:var(--text-muted);display:block;margin-bottom:8px">Algoritma</label>
+        <select class="neu-select" id="algo">
+          <option>SVM (Support Vector Machine)</option>
+          <option>Naive Bayes</option>
+          <option>Random Forest</option>
+          <option>Logistic Regression</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:.8rem;font-weight:600;color:var(--text-muted);display:block;margin-bottom:8px">Rasio Training</label>
+        <select class="neu-select">
+          <option>80% Training / 20% Testing</option>
+          <option>70% Training / 30% Testing</option>
+          <option>90% Training / 10% Testing</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:.8rem;font-weight:600;color:var(--text-muted);display:block;margin-bottom:8px">Fitur Ekstraksi</label>
+        <select class="neu-select">
+          <option>TF-IDF</option>
+          <option>Bag of Words</option>
+          <option>Word2Vec</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:.8rem;font-weight:600;color:var(--text-muted);display:block;margin-bottom:8px">K-Fold CV</label>
+        <select class="neu-select">
+          <option>5-Fold</option>
+          <option>10-Fold</option>
+          <option>Tanpa CV</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-primary" onclick="trainModel()"><i class="fa-solid fa-rocket"></i> Train Model</button>
+      <button class="btn btn-secondary"><i class="fa-solid fa-file-arrow-down"></i> Unduh Laporan</button>
+    </div>
+  </div>
+
+  <!-- METRIC CARDS -->
+  <div class="grid-4" style="margin-bottom:24px" id="metric-cards">
+    <div class="stat-card metric-card">
+      <div class="stat-card-label">ACCURACY</div>
+      <div class="stat-card-value" style="color:var(--accent);font-size:2.2rem" id="m-acc">—</div>
+    </div>
+    <div class="stat-card metric-card">
+      <div class="stat-card-label">PRECISION</div>
+      <div class="stat-card-value" style="color:var(--primary);font-size:2.2rem" id="m-prec">—</div>
+    </div>
+    <div class="stat-card metric-card">
+      <div class="stat-card-label">RECALL</div>
+      <div class="stat-card-value" style="color:var(--warn);font-size:2.2rem" id="m-rec">—</div>
+    </div>
+    <div class="stat-card metric-card">
+      <div class="stat-card-label">F1-SCORE</div>
+      <div class="stat-card-value" style="color:var(--danger);font-size:2.2rem" id="m-f1">—</div>
+    </div>
+  </div>
+
+  <!-- REPORT + MATRIX -->
+  <div class="grid-2" style="margin-bottom:24px">
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title">Classification Report</span>
+        <button class="icon-btn" style="width:32px;height:32px;font-size:.8rem"><i class="fa-regular fa-file-lines"></i></button>
+      </div>
+      <div class="table-wrap">
+        <table id="report-table">
+          <thead>
+            <tr>
+              <th>Class</th><th>Precision</th><th>Recall</th><th>F1-Score</th>
+            </tr>
+          </thead>
+          <tbody id="report-tbody">
+            <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:32px">Latih model untuk melihat laporan evaluasi</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title">Confusion Matrix</span>
+        <button class="icon-btn" style="width:32px;height:32px;font-size:.8rem"><i class="fa-solid fa-table-cells"></i></button>
+      </div>
+      <div id="matrix-wrap" style="padding:16px 0">
+        <div style="text-align:center;color:var(--text-muted);padding:32px">Latih model untuk melihat confusion matrix</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINE-TUNE CTA -->
+  <div class="card" style="display:flex;align-items:flex-start;gap:24px">
+    <div style="flex:1">
+      <div class="section-title" style="color:var(--accent);margin-bottom:8px"><i class="fa-solid fa-sliders" style="margin-right:6px"></i>Opsi Pelatihan Lanjut</div>
+      <p style="font-size:.85rem;color:var(--text-secondary);line-height:1.7">
+        Anda dapat melakukan fine-tuning model dengan hyperparameter yang berbeda atau menggunakan dataset tambahan untuk meningkatkan akurasi pada kategori 'Negatif' yang saat ini memiliki skor recall terendah.
+      </p>
+    </div>
+    <div style="display:flex;gap:12px;flex-shrink:0;align-items:center">
+      <button class="btn btn-secondary"><i class="fa-solid fa-file-arrow-down"></i> Unduh Laporan</button>
+      <button class="btn btn-primary" onclick="trainModel()"><i class="fa-solid fa-rocket"></i> Train Model</button>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function trainModel(){
+  const timer = showLoading(9000);
+
+  setTimeout(()=>{
+    fetch('/api/train',{method:'POST'}).then(r=>r.json()).then(d=>{
+      clearInterval(timer);
+      hideLoading();
+      renderResults(d);
+    });
+  }, 9200);
+}
+
+function renderResults(d){
+  // Metrics
+  ['acc','prec','rec','f1'].forEach((k,i)=>{
+    const vals = [d.accuracy, d.precision, d.recall, d.f1];
+    animateNumber('m-'+k, vals[i], '%');
+  });
+
+  // Report table
+  const tbody = document.getElementById('report-tbody');
+  tbody.innerHTML = d.report.map(r=>{
+    const color = r.cls==='Positif'?'var(--primary)':r.cls==='Negatif'?'var(--danger)':r.cls==='Netral'?'var(--accent)':'inherit';
+    return `<tr>
+      <td style="font-weight:700;color:${color}">${r.cls}</td>
+      <td>${r.precision.toFixed(2)}</td>
+      <td>${r.recall.toFixed(2)}</td>
+      <td>${r.f1.toFixed(2)}</td>
+    </tr>`;
+  }).join('');
+
+  // Confusion matrix
+  const labels = ['Positif','Negatif','Netral'];
+  const max = Math.max(...d.matrix.flat());
+  let html = `<div style="overflow-x:auto"><table style="border-collapse:separate;border-spacing:6px;margin:0 auto">
+    <thead><tr><th></th>${labels.map(l=>`<th style="font-size:.8rem;font-weight:700;color:var(--text-muted);padding:4px 8px">${l}</th>`).join('')}</tr></thead>
+    <tbody>`;
+  d.matrix.forEach((row,i)=>{
+    html += `<tr><th style="font-size:.8rem;font-weight:700;color:var(--text-muted);padding:4px 8px;text-align:right">${labels[i]}</th>`;
+    row.forEach((val,j)=>{
+      const alpha = 0.2 + (val/max)*0.8;
+      const isDiag = i===j;
+      html += `<td style="
+        width:72px;height:56px;text-align:center;font-weight:700;font-size:.95rem;
+        background:${isDiag?`rgba(79,142,247,${alpha})`:`rgba(79,142,247,${alpha*0.4})`};
+        color:${isDiag?'#fff':'var(--text-secondary)'};
+        border-radius:10px;box-shadow:${isDiag?'var(--neu-out-sm)':'none'};
+        vertical-align:middle;
+      ">${val}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += `</tbody></table>
+    <div style="text-align:center;font-size:.75rem;color:var(--text-muted);margin-top:14px;font-style:italic">Sumbu X: Prediksi | Sumbu Y: Aktual</div>
+  </div>`;
+  document.getElementById('matrix-wrap').innerHTML = html;
+}
+
+function animateNumber(id, target, suffix=''){
+  const el = document.getElementById(id);
+  let current = 0;
+  const step = target / 40;
+  const timer = setInterval(()=>{
+    current += step;
+    if(current >= target){ current = target; clearInterval(timer); }
+    el.textContent = current.toFixed(1) + suffix;
+  }, 30);
+}
+</script>
+{% endblock %}

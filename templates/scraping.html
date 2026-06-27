@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% set active = 'scraping' %}
+{% block title %}Scraping{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div class="topbar-title">
+    <h1>Scraping Data Sosial Media</h1>
+    <p>Ambil data ulasan dari berbagai platform secara otomatis</p>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="search-box">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input placeholder="Cari dataset...">
+  </div>
+  <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+  <button class="icon-btn"><i class="fa-regular fa-user"></i></button>
+</div>
+
+<div class="page">
+
+  <!-- PLATFORM SELECTOR -->
+  <div class="grid-3" style="margin-bottom:24px">
+    <div class="card platform-card active-card" data-platform="Twitter" onclick="selectPlatform(this,'Twitter')">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#1d9bf0,#0d7cc7);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;box-shadow:var(--neu-out-sm)">
+          <i class="fa-brands fa-x-twitter"></i></div>
+        <div><div style="font-weight:700">Twitter / X</div><div style="font-size:.78rem;color:var(--text-muted)">20 data tersedia</div></div>
+      </div>
+    </div>
+    <div class="card platform-card" data-platform="Instagram" onclick="selectPlatform(this,'Instagram')">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#e1306c,#833ab4);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;box-shadow:var(--neu-out-sm)">
+          <i class="fa-brands fa-instagram"></i></div>
+        <div><div style="font-weight:700">Instagram</div><div style="font-size:.78rem;color:var(--text-muted)">20 data tersedia</div></div>
+      </div>
+    </div>
+    <div class="card platform-card" data-platform="Facebook" onclick="selectPlatform(this,'Facebook')">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#1877f2,#0d55c7);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;box-shadow:var(--neu-out-sm)">
+          <i class="fa-brands fa-facebook-f"></i></div>
+        <div><div style="font-weight:700">Facebook</div><div style="font-size:.78rem;color:var(--text-muted)">20 data tersedia</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRAPE FORM -->
+  <div class="card" style="margin-bottom:24px">
+    <div class="section-header" style="margin-bottom:20px">
+      <span class="section-title">Konfigurasi Scraping</span>
+    </div>
+    <div class="grid-3" style="gap:16px;margin-bottom:20px">
+      <div>
+        <label style="font-size:.8rem;font-weight:600;color:var(--text-muted);display:block;margin-bottom:8px">Platform</label>
+        <select class="neu-select" id="sel-platform">
+          <option value="Twitter">Twitter / X</option>
+          <option value="Instagram">Instagram</option>
+          <option value="Facebook">Facebook</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:.8rem;font-weight:600;color:var(--text-muted);display:block;margin-bottom:8px">Kata Kunci</label>
+        <input class="neu-input" id="sel-keyword" placeholder="Masukkan kata kunci..." value="produk online">
+      </div>
+      <div>
+        <label style="font-size:.8rem;font-weight:600;color:var(--text-muted);display:block;margin-bottom:8px">Jumlah Data</label>
+        <select class="neu-select" id="sel-count">
+          <option>20 data</option>
+          <option>50 data</option>
+          <option>100 data</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-primary" onclick="startScrape()"><i class="fa-solid fa-satellite-dish"></i> Mulai Scraping</button>
+      <button class="btn btn-secondary"><i class="fa-solid fa-download"></i> Ekspor CSV</button>
+      <button class="btn btn-secondary"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat</button>
+    </div>
+  </div>
+
+  <!-- RESULT SUMMARY -->
+  <div class="grid-4" style="margin-bottom:20px;display:none" id="summary-cards">
+    <div class="stat-card">
+      <div class="stat-card-label">Total Terkumpul</div>
+      <div class="stat-card-value" id="sum-total">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Positif</div>
+      <div class="stat-card-value" style="color:var(--primary)" id="sum-pos">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Negatif</div>
+      <div class="stat-card-value" style="color:var(--danger)" id="sum-neg">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Netral</div>
+      <div class="stat-card-value" style="color:var(--accent)" id="sum-net">0</div>
+    </div>
+  </div>
+
+  <!-- DATA TABLE -->
+  <div class="card" id="result-card" style="display:none">
+    <div class="section-header">
+      <span class="section-title">Hasil Scraping — <span id="result-platform">Twitter</span></span>
+      <span style="font-size:.82rem;color:var(--text-muted)" id="result-keyword"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Pengguna</th>
+            <th>Teks Ulasan</th>
+            <th>Platform</th>
+            <th>Sentimen</th>
+            <th>Likes</th>
+            <th>Tanggal</th>
+          </tr>
+        </thead>
+        <tbody id="result-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let selPlatform = 'Twitter';
+
+function selectPlatform(el, name) {
+  document.querySelectorAll('.platform-card').forEach(c=>{
+    c.classList.remove('active-card');
+    c.style.boxShadow='';
+  });
+  el.classList.add('active-card');
+  el.style.boxShadow='var(--neu-in)';
+  selPlatform = name;
+  document.getElementById('sel-platform').value = name;
+}
+
+function startScrape() {
+  const kw = document.getElementById('sel-keyword').value || 'produk';
+  const platform = document.getElementById('sel-platform').value;
+  const timer = showLoading(10000);
+
+  setTimeout(()=>{
+    fetch('/api/scrape',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({platform, keyword:kw})})
+    .then(r=>r.json()).then(d=>{
+      clearInterval(timer);
+      hideLoading();
+      renderResults(d);
+    });
+  }, 10200);
+}
+
+function renderResults(d) {
+  document.getElementById('summary-cards').style.display='grid';
+  document.getElementById('result-card').style.display='block';
+
+  const pos = d.data.filter(x=>x.sentiment==='Positif').length;
+  const neg = d.data.filter(x=>x.sentiment==='Negatif').length;
+  const net = d.data.filter(x=>x.sentiment==='Netral').length;
+
+  document.getElementById('sum-total').textContent = d.count;
+  document.getElementById('sum-pos').textContent   = pos;
+  document.getElementById('sum-neg').textContent   = neg;
+  document.getElementById('sum-net').textContent   = net;
+  document.getElementById('result-platform').textContent = d.platform;
+  document.getElementById('result-keyword').textContent  = `Kata kunci: "${d.keyword}"`;
+
+  const tbody = document.getElementById('result-tbody');
+  tbody.innerHTML = d.data.map((row,i)=>{
+    const pillClass = row.sentiment==='Positif'?'pill-positif':row.sentiment==='Negatif'?'pill-negatif':'pill-netral';
+    return `<tr>
+      <td style="color:var(--text-muted)">${i+1}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:30px;height:30px;font-size:.65rem">${row.avatar}</div><span style="font-weight:600;font-size:.82rem">${row.user}</span></div></td>
+      <td style="max-width:300px;line-height:1.5">${row.text.substring(0,80)}...</td>
+      <td><span class="tag" style="font-size:.75rem">${row.platform}</span></td>
+      <td><span class="sentiment-pill ${pillClass}">${row.sentiment}</span></td>
+      <td style="font-weight:600">${row.likes}</td>
+      <td style="color:var(--text-muted)">${row.date}</td>
+    </tr>`;
+  }).join('');
+}
+</script>
+<style>
+.active-card { box-shadow: var(--neu-in) !important; }
+</style>
+{% endblock %}

@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% set active = 'preprocessing' %}
+{% block title %}Preprocessing{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div class="topbar-title">
+    <h1>Preprocessing Teks Bahasa Indonesia</h1>
+    <p>Bersihkan dan normalisasi data teks sebelum pelatihan model</p>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="search-box">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input placeholder="Cari dataset...">
+  </div>
+  <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+  <button class="icon-btn"><i class="fa-regular fa-user"></i></button>
+</div>
+
+<div class="page">
+
+  <!-- PROGRESS STEPS -->
+  <div class="card" style="margin-bottom:24px;padding:32px">
+    <div style="display:flex;align-items:center">
+      <div class="progress-step">
+        <div class="step-icon wait" id="icon-0"><i class="fa-solid fa-font"></i></div>
+        <div style="font-size:.8rem;font-weight:700;color:var(--text-muted)" id="lbl-0">Case Folding</div>
+        <div style="font-size:.7rem;color:var(--text-muted)" id="st-0">MENUNGGU</div>
+      </div>
+      <div class="step-line" id="line-0"></div>
+      <div class="progress-step">
+        <div class="step-icon wait" id="icon-1"><i class="fa-solid fa-broom"></i></div>
+        <div style="font-size:.8rem;font-weight:700;color:var(--text-muted)" id="lbl-1">Cleansing</div>
+        <div style="font-size:.7rem;color:var(--text-muted)" id="st-1">MENUNGGU</div>
+      </div>
+      <div class="step-line" id="line-1"></div>
+      <div class="progress-step">
+        <div class="step-icon wait" id="icon-2"><i class="fa-solid fa-filter-circle-xmark"></i></div>
+        <div style="font-size:.8rem;font-weight:700;color:var(--text-muted)" id="lbl-2">Stopword Removal</div>
+        <div style="font-size:.7rem;color:var(--text-muted)" id="st-2">MENUNGGU</div>
+      </div>
+      <div class="step-line" id="line-2"></div>
+      <div class="progress-step">
+        <div class="step-icon wait" id="icon-3"><i class="fa-solid fa-sitemap"></i></div>
+        <div style="font-size:.8rem;font-weight:700;color:var(--text-muted)" id="lbl-3">Stemming</div>
+        <div style="font-size:.7rem;color:var(--text-muted)" id="st-3">MENUNGGU</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIG + RUN -->
+  <div class="card" style="margin-bottom:24px">
+    <div class="section-header" style="margin-bottom:20px">
+      <span class="section-title">Konfigurasi Preprocessing</span>
+    </div>
+    <div class="grid-4" style="gap:16px;margin-bottom:20px">
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+        <div class="toggle-wrap" id="tog-0" onclick="toggleTog(0)">
+          <div class="toggle-knob active-tog"></div></div>
+        <span style="font-size:.88rem;font-weight:600">Case Folding</span></label>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+        <div class="toggle-wrap" id="tog-1" onclick="toggleTog(1)">
+          <div class="toggle-knob active-tog"></div></div>
+        <span style="font-size:.88rem;font-weight:600">Hapus Emoji</span></label>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+        <div class="toggle-wrap" id="tog-2" onclick="toggleTog(2)">
+          <div class="toggle-knob active-tog"></div></div>
+        <span style="font-size:.88rem;font-weight:600">Hapus URL</span></label>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+        <div class="toggle-wrap" id="tog-3" onclick="toggleTog(3)">
+          <div class="toggle-knob active-tog"></div></div>
+        <span style="font-size:.88rem;font-weight:600">Stemming</span></label>
+    </div>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-primary" onclick="runPreprocessing()"><i class="fa-solid fa-wand-magic-sparkles"></i> Jalankan Preprocessing</button>
+      <button class="btn btn-secondary"><i class="fa-solid fa-download"></i> Unduh Hasil</button>
+    </div>
+  </div>
+
+  <!-- BEFORE / AFTER -->
+  <div class="grid-2" style="margin-bottom:24px">
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title"><i class="fa-solid fa-circle-dot" style="color:var(--danger);margin-right:6px"></i> Data Mentah</span>
+        <span style="font-size:.78rem;color:var(--text-muted)" id="raw-total">Total: 60 baris</span>
+      </div>
+      <div id="raw-list" style="display:flex;flex-direction:column;gap:10px">
+        <div style="padding:14px;background:var(--bg);border-radius:var(--radius-sm);box-shadow:var(--neu-in);font-size:.83rem;line-height:1.6;color:var(--text-muted)">
+          Klik "Jalankan Preprocessing" untuk melihat data...
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title"><i class="fa-solid fa-check-circle" style="color:var(--primary);margin-right:6px"></i> Data Terproses</span>
+        <div style="display:flex;gap:8px">
+          <button class="icon-btn" style="width:32px;height:32px;font-size:.8rem"><i class="fa-solid fa-download"></i></button>
+          <button class="icon-btn" style="width:32px;height:32px;font-size:.8rem"><i class="fa-solid fa-eye"></i></button>
+        </div>
+      </div>
+      <div id="clean-list" style="display:flex;flex-direction:column;gap:10px">
+        <div style="padding:14px;background:var(--bg);border-radius:var(--radius-sm);box-shadow:var(--neu-flat);font-size:.83rem;line-height:1.6;color:var(--text-muted)">
+          Hasil preprocessing akan muncul di sini...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG + CTA -->
+  <div class="grid-2" style="margin-bottom:0">
+    <div class="card" id="log-card">
+      <div class="section-header">
+        <span class="section-title"><i class="fa-solid fa-list-check" style="color:var(--accent);margin-right:6px"></i> Log Preprocessing</span>
+      </div>
+      <div id="log-rows" style="display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:.82rem;color:var(--text-muted);padding:8px 0">Belum ada log. Jalankan preprocessing terlebih dahulu.</div>
+      </div>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff" id="cta-card">
+      <div style="font-size:1.1rem;font-weight:800;margin-bottom:10px">Siap Lanjut?</div>
+      <div style="font-size:.85rem;opacity:.9;margin-bottom:24px;line-height:1.6">
+        Preprocessing hampir selesai. Langkah selanjutnya adalah Pelatihan Model menggunakan algoritma SVM atau Naive Bayes.
+      </div>
+      <a href="/pelatihan" class="btn" style="background:#fff;color:var(--primary);box-shadow:none;justify-content:center">
+        Pelatihan Model <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const togState = [true,true,true,true];
+function toggleTog(i){
+  togState[i] = !togState[i];
+  const k = document.getElementById('tog-'+i).querySelector('.toggle-knob');
+  k.classList.toggle('active-tog', togState[i]);
+}
+
+let stepIdx = -1;
+function runPreprocessing(){
+  stepIdx = 0;
+  advanceStep();
+
+  const timer = showLoading(8000);
+
+  setTimeout(()=>{
+    fetch('/api/preprocessing-run',{method:'POST'}).then(r=>r.json()).then(d=>{
+      clearInterval(timer);
+      hideLoading();
+      renderPreprocessing(d);
+    });
+  }, 8200);
+}
+
+function advanceStep(){
+  if(stepIdx >= 4) return;
+  if(stepIdx > 0){
+    const prev = stepIdx-1;
+    document.getElementById('icon-'+prev).className='step-icon done';
+    document.getElementById('st-'+prev).textContent='SELESAI';
+    document.getElementById('st-'+prev).style.color='var(--primary)';
+    if(prev<3) document.getElementById('line-'+prev).classList.add('done');
+  }
+  if(stepIdx < 4){
+    if(stepIdx<4){
+      const cur = document.getElementById('icon-'+stepIdx);
+      if(cur){ cur.className='step-icon active'; document.getElementById('st-'+stepIdx).textContent='MEMPROSES...'; }
+    }
+    stepIdx++;
+    setTimeout(advanceStep, 2000);
+  }
+}
+
+function renderPreprocessing(d){
+  // raw
+  document.getElementById('raw-list').innerHTML = d.raw.map(t=>`
+    <div style="padding:14px;background:var(--bg);border-radius:var(--radius-sm);box-shadow:var(--neu-in);font-size:.83rem;line-height:1.6;border-left:3px solid var(--accent)">${t}</div>`).join('');
+
+  // clean
+  document.getElementById('clean-list').innerHTML = d.clean.map((t,i)=>`
+    <div style="padding:14px;background:var(--bg);border-radius:var(--radius-sm);box-shadow:var(--neu-flat);font-size:.83rem;line-height:1.6;border-left:3px solid var(--primary);${i===0?'box-shadow:var(--neu-in);':''}">
+    "${t}"</div>`).join('');
+
+  // log
+  const logItems = [
+    {label:'Hapus Emoji & Simbol', val:d.emoji+' Terdeteksi', color:'var(--primary)'},
+    {label:'Hapus Tautan (URLs)',   val:d.url+' Dihapus',     color:'var(--primary)'},
+    {label:'Stopword Dihapus',     val:d.stopword.toLocaleString('id')+' Kata', color:'var(--primary)'},
+    {label:'Lama Proses',          val:d.elapsed,             color:'var(--text-primary)'},
+  ];
+  document.getElementById('log-rows').innerHTML = logItems.map(l=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--shadow-dark)">
+      <span style="font-size:.85rem">${l.label}</span>
+      <span style="font-weight:700;color:${l.color};font-size:.85rem">${l.val}</span>
+    </div>`).join('');
+}
+</script>
+<style>
+.toggle-wrap{
+  width:40px;height:22px;border-radius:50px;
+  background:var(--bg);box-shadow:var(--neu-in);
+  display:flex;align-items:center;padding:3px;cursor:pointer;transition:all .3s;
+}
+.toggle-knob{
+  width:16px;height:16px;border-radius:50%;
+  background:var(--text-muted);transition:all .3s;
+}
+.toggle-knob.active-tog{
+  background:var(--primary);
+  transform:translateX(18px);
+  box-shadow:0 0 8px var(--primary-glow);
+}
+</style>
+{% endblock %}
